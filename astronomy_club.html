@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Astronomy Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --space: #050a18;
+      --deep: #0b1530;
+      --panel: #111f3a;
+      --accent: #4fc3f7;
+      --gold: #ffd54f;
+      --purple: #ce93d8;
+      --green: #69f0ae;
+      --red: #ef9a9a;
+      --text: #dce8ff;
+      --muted: #7a9cc8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--space);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Starfield */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.8) 0%, transparent 100%),
+        radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.9) 0%, transparent 100%),
+        radial-gradient(1px 1px at 15% 75%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 45% 90%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 45%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 60% 55%, rgba(255,255,255,0.8) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1530 0%, #1a0a2e 50%, #0b1530 100%);
+      padding: 30px 20px 20px;
+      text-align: center;
+      border-bottom: 2px solid rgba(79,195,247,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 20px var(--accent);
+    }
+
+    .club-emoji { font-size: 48px; display: block; margin-bottom: 8px; }
+
+    header h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.4rem, 5vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-shadow: 0 0 30px rgba(79,195,247,0.6);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 6px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* TABS */
+    .tab-bar {
+      display: flex;
+      overflow-x: auto;
+      background: var(--deep);
+      border-bottom: 1px solid rgba(79,195,247,0.2);
+      scrollbar-width: none;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 14px 18px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.25s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(79,195,247,0.06);
+    }
+
+    /* CONTENT */
+    .tab-content { display: none; padding: 24px 16px; max-width: 760px; margin: 0 auto; position: relative; z-index: 1; }
+    .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(79,195,247,0.15);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+
+    .card ul { padding-left: 18px; }
+    .card li { margin-bottom: 5px; }
+
+    /* Wing cards */
+    .wing-card {
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      border-left: 4px solid var(--accent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wing-card::before {
+      content: attr(data-icon);
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      font-size: 36px;
+      opacity: 0.15;
+    }
+
+    .wing-card.gold { border-left-color: var(--gold); }
+    .wing-card.purple { border-left-color: var(--purple); }
+    .wing-card.green { border-left-color: var(--green); }
+    .wing-card.red { border-left-color: var(--red); }
+
+    .wing-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .wing-card.gold .wing-title { color: var(--gold); }
+    .wing-card.purple .wing-title { color: var(--purple); }
+    .wing-card.green .wing-title { color: var(--green); }
+    .wing-card.red .wing-title { color: var(--red); }
+
+    .wing-role {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* Section heading */
+    .section-heading {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin: 24px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,213,79,0.2);
+    }
+
+    /* Telescope steps */
+    .step {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(79,195,247,0.12);
+      display: flex;
+      gap: 14px;
+    }
+
+    .step-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.4rem;
+      color: var(--accent);
+      opacity: 0.5;
+      flex-shrink: 0;
+      width: 32px;
+    }
+
+    .step-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .step ul { padding-left: 16px; }
+    .step li { font-size: 0.88rem; line-height: 1.7; color: var(--text); }
+
+    .tip-box {
+      background: rgba(105,240,174,0.1);
+      border: 1px solid rgba(105,240,174,0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--green);
+    }
+
+    .warning-box {
+      background: rgba(239,154,154,0.1);
+      border: 1px solid rgba(239,154,154,0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--red);
+    }
+
+    /* Events */
+    .event-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(206,147,216,0.15);
+    }
+
+    .event-icon { font-size: 28px; flex-shrink: 0; }
+
+    .event-name {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.85rem;
+      color: var(--purple);
+      margin-bottom: 4px;
+    }
+
+    .event-desc { font-size: 0.88rem; color: var(--muted); }
+
+    /* Gallery grid */
+    .obj-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .obj-card {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      border: 1px solid rgba(79,195,247,0.12);
+    }
+
+    .obj-card .obj-icon { font-size: 36px; display: block; margin-bottom: 6px; }
+    .obj-card .obj-name { font-family: 'Orbitron', monospace; font-size: 0.75rem; color: var(--accent); }
+    .obj-card .obj-desc { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* Join section */
+    .join-highlight {
+      background: linear-gradient(135deg, rgba(79,195,247,0.1), rgba(206,147,216,0.1));
+      border: 1px solid rgba(79,195,247,0.25);
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .join-highlight h3 {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .join-highlight p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 1px;
+      border-top: 1px solid rgba(79,195,247,0.1);
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="club-emoji">🔭</span>
+  <h1>Astronomy Club</h1>
+  <p>Explore · Discover · Wonder</p>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('about')">🌌 About</button>
+  <button class="tab-btn" onclick="showTab('wings')">🪐 Our Wings</button>
+  <button class="tab-btn" onclick="showTab('activities')">✨ Activities</button>
+  <button class="tab-btn" onclick="showTab('telescope')">🔭 Telescope Guide</button>
+  <button class="tab-btn" onclick="showTab('objects')">🌠 Sky Objects</button>
+  <button class="tab-btn" onclick="showTab('join')">🚀 Join Us</button>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="tab-content active">
+  <div class="card">
+    <div class="card-title">🌌 Who We Are</div>
+    <p>We are a passionate community of stargazers, amateur astronomers, and space enthusiasts united by our love for the cosmos. Our club brings together people of all skill levels — from curious beginners to seasoned observers — to explore the wonders of the universe together.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎯 Our Mission</div>
+    <p>To inspire curiosity about the universe, make astronomy accessible to everyone, and build a community that learns, observes, and marvels at the cosmos together.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⭐ Our Values</div>
+    <ul>
+      <li>Curiosity — always asking "what's out there?"</li>
+      <li>Inclusion — astronomy is for everyone</li>
+      <li>Education — sharing knowledge freely</li>
+      <li>Collaboration — learning together</li>
+      <li>Wonder — never losing the sense of awe</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📅 What We Do</div>
+    <ul>
+      <li>Monthly stargazing nights at dark-sky locations</li>
+      <li>Telescope workshops and training sessions</li>
+      <li>Guest lectures by astronomers and scientists</li>
+      <li>Astrophotography challenges and exhibitions</li>
+      <li>School and community outreach programs</li>
+      <li>Online discussions, quizzes, and sky alerts</li>
+    </ul>
+  </div>
+</div>
+
+<!-- WINGS -->
+<div id="wings" class="tab-content">
+  <div class="card">
+    <div class="card-title">🪐 Our Club Wings</div>
+    <p>Our club is organized into specialized wings, each focusing on a key area of astronomy. Every member can join one or more wings based on their interests.</p>
+  </div>
+
+  <div class="wing-card" data-icon="👁️">
+    <div class="wing-title">Observation Wing</div>
+    <div class="wing-role">Visual Astronomy · Stargazing · Deep Sky</div>
+    <p style="font-size:0.9rem;line-height:1.7;color:var(--text)">The heart of our club. This wing organizes regular stargazing sessions, telescope nights, and naked-eye observation events. Members learn to identify constellations, planets, and deep-sky objects. They also maintain club telescopes and guide new members in using them.</p>
+  </div>
+
+  <div class="wing-card gold" data-icon="📸">
+    <div class="wing-title">Astrophotography Wing</div>
+    <div class="wing-role">Imaging · Processing · Exhibitions</div>
+    <p style="font-size:0.9rem;line-height:1.7;color:var(--text)">Dedicated to capturing the beauty of the night sky. Members learn long-exposure photography, image stacking, and editing techniques. The wing hosts photo contests, curates exhibitions, and publishes member work on our platforms.</p>
+  </div>
+
+  <div class="wing-card purple" data-icon="📚">
+    <div class="wing-title">Education & Outreach Wing</div>
+    <div class="wing-role">Teaching · Schools · Public Events</div>
+    <p style="font-size:0.9rem;line-height:1.7;color:var(--text)">Focuses on spreading astronomical knowledge beyond the club. This wing visits schools, organizes public star parties, creates educational content, and runs workshops for beginners. They make astronomy accessible and fun for the wider community.</p>
+  </div>
+
+  <div class="wing-card green" data-icon="🔬">
+    <div class="wing-title">Research & Science Wing</div>
+    <div class="wing-role">Data · Citizen Science · Projects</div>
+    <p style="font-size:0.9rem;line-height:1.7;color:var(--text)">For members who want to go deeper. This wing participates in citizen science projects, variable star monitoring, meteor counting, and collaborates with institutions. Members record and analyze observational data in a scientific way.</p>
+  </div>
+
+  <div class="wing-card red" data-icon="💻">
+    <div class="wing-title">Technology & Software Wing</div>
+    <div class="wing-role">Apps · Tools · Digital Resources</div>
+    <p style="font-size:0.9rem;line-height:1.7;color:var(--text)">Manages club digital infrastructure and explores astronomy software and apps. This wing maintains our website, teaches members to use tools like Stellarium and SkySafari, and explores new technologies like AI-assisted sky mapping.</p>
+  </div>
+</div>
+
+<!-- ACTIVITIES -->
+<div id="activities" class="tab-content">
+  <div class="section-heading">Regular Events</div>
+
+  <div class="event-item">
+    <div class="event-icon">🌙</div>
+    <div>
+      <div class="event-name">Monthly Stargazing Night</div>
+      <div class="event-desc">Every new moon weekend at a dark-sky site. Telescopes provided. Open to all members and invited guests.</div>
+    </div>
+  </div>
+
+  <div class="event-item">
+    <div class="event-icon">📡</div>
+    <div>
+      <div class="event-name">Telescope Training Workshop</div>
+      <div class="event-desc">Bi-monthly session for beginners. Learn to set up, align, and use various telescope types.</div>
+    </div>
+  </div>
+
+  <div class="event-item">
+    <div class="event-icon">🎤</div>
+    <div>
+      <div class="event-name">Guest Lecture Series</div>
+      <div class="event-desc">Monthly talks by astronomers, physicists, and space scientists. Topics range from black holes to space missions.</div>
+    </div>
+  </div>
+
+  <div class="event-item">
+    <div class="event-icon">📸</div>
+    <div>
+      <div class="event-name">Astrophotography Challenge</div>
+      <div class="event-desc">Monthly themed photo contest. Winners featured in our newsletter and social media.</div>
+    </div>
+  </div>
+
+  <div class="event-item">
+    <div class="event-icon">🏫</div>
+    <div>
+      <div class="event-name">School Outreach Program</div>
+      <div class="event-desc">Visiting local schools with telescopes and presentations to spark interest in astronomy among young students.</div>
+    </div>
+  </div>
+
+  <div class="event-item">
+    <div class="event-icon">☄️</div>
+    <div>
+      <div class="event-name">Meteor Shower Watches</div>
+      <div class="event-desc">Special overnight events during major meteor showers — Perseids, Leonids, Geminids, and more.</div>
+    </div>
+  </div>
+
+  <div class="section-heading">Special Projects</div>
+
+  <div class="card">
+    <div class="card-title">🌍 Citizen Science Participation</div>
+    <p>Members contribute to global astronomy projects like variable star observation, exoplanet transit timing, and asteroid tracking through networks like AAVSO and Globe at Night.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗺️ Sky Atlas Project</div>
+    <p>Members collaboratively build a regional sky atlas — documenting light pollution levels, best observation spots, and seasonal sky guides for our local area.</p>
+  </div>
+</div>
+
+<!-- TELESCOPE GUIDE -->
+<div id="telescope" class="tab-content">
+  <div class="card">
+    <div class="card-title">🔭 Telescope Operating Guide</div>
+    <p>Follow these steps to get the most out of your telescope. Let it cool for 10–15 minutes before observing for the sharpest views.</p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">01</div>
+    <div>
+      <div class="step-title">Setup the Telescope</div>
+      <ul>
+        <li>Place the tripod on flat, stable ground</li>
+        <li>Extend legs evenly and lock them tightly</li>
+        <li>Attach the telescope tube to the mount</li>
+        <li>Ensure everything is firm (no wobble)</li>
+      </ul>
+      <div class="tip-box">💡 Tip: Stability improves image quality</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">02</div>
+    <div>
+      <div class="step-title">Align the Finder Scope</div>
+      <ul>
+        <li>Point telescope at a distant object during daytime</li>
+        <li>Center it in the main eyepiece</li>
+        <li>Adjust finder scope screws</li>
+        <li>Match the same object in finder scope</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">03</div>
+    <div>
+      <div class="step-title">Insert Eyepiece & Focus</div>
+      <ul>
+        <li>Start with low magnification eyepiece</li>
+        <li>Insert into focuser</li>
+        <li>Turn focus knob slowly</li>
+        <li>Stop when image becomes sharp</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">04</div>
+    <div>
+      <div class="step-title">Start Observing</div>
+      <ul>
+        <li>Begin with Moon</li>
+        <li>Observe Jupiter and its moons</li>
+        <li>Observe Saturn rings</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">05</div>
+    <div>
+      <div class="step-title">Adjust Magnification</div>
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:8px;"><strong style="color:var(--accent)">Magnification</strong> = Telescope focal length ÷ Eyepiece focal length</p>
+      <ul>
+        <li>Low magnification → stable view</li>
+        <li>High magnification → zoomed but shaky</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">06</div>
+    <div>
+      <div class="step-title">Tracking Objects</div>
+      <ul>
+        <li>Use slow-motion knobs</li>
+        <li>Adjust as objects move due to Earth's rotation</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">07</div>
+    <div>
+      <div class="step-title">Safety Rules</div>
+      <div class="warning-box">⚠️ Never point telescope at the Sun without a proper solar filter. It can cause permanent eye damage.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">08</div>
+    <div>
+      <div class="step-title">Maintenance</div>
+      <ul>
+        <li>Cover with dust cap</li>
+        <li>Store in dry place</li>
+        <li>Avoid touching lens/mirror</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;">
+    <div class="card-title">⭐ Pro Tips</div>
+    <ul>
+      <li>Let telescope cool for 10–15 minutes before observing</li>
+      <li>Observe in dark areas away from city lights</li>
+      <li>Use star apps like Stellarium to plan your session</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SKY OBJECTS -->
+<div id="objects" class="tab-content">
+  <div class="card">
+    <div class="card-title">🌠 What to Observe</div>
+    <p>Here are the best celestial objects for club members, from beginners to advanced observers.</p>
+  </div>
+
+  <div class="section-heading">Solar System</div>
+  <div class="obj-grid">
+    <div class="obj-card">
+      <span class="obj-icon">🌕</span>
+      <div class="obj-name">The Moon</div>
+      <div class="obj-desc">Best first target. Craters visible at low power.</div>
+    </div>
+    <div class="obj-card">
+      <span class="obj-icon">🪐</span>
+      <div class="obj-name">Saturn</div>
+      <div class="obj-desc">Rings visible with even a small telescope.</div>
+    </div>
+    <div class="obj-card">
+      <span class="obj-icon">🔵</span>
+      <div class="obj-name">Jupiter</div>
+      <div class="obj-desc">Cloud bands and 4 Galilean moons visible.</div>
+    </div>
+    <div class="obj-card">
+      <span class="obj-icon">🔴</span>
+      <div class="obj-name">Mars</div>
+      <div class="obj-desc">Polar ice caps visible during opposition.</div>
+    </div>
+  </div>
+
+  <div class="section-heading">Deep Sky</div>
+  <div class="obj-grid">
+    <div class="obj-card">
+      <span class="obj-icon">🌀</span>
+      <div class="obj-name">Andromeda Galaxy</div>
+      <div class="obj-desc">Nearest spiral galaxy, visible naked eye.</div>
+    </div>
+    <div class="obj-card">
+      <span class="obj-icon">🌟</span>
+      <div class="obj-name">Orion Nebula</div>
+      <div class="obj-desc">Stellar nursery, stunning in any telescope.</div>
+    </div>
+    <div class="obj-card">
+      <span class="obj-icon">✨</span>
+      <div class="obj-name">Pleiades Cluster</div>
+      <div class="obj-desc">Seven Sisters — beautiful in binoculars.</div>
+    </div>
+    <div class="obj-card">
+      <span class="obj-icon">💎</span>
+      <div class="obj-name">Hercules Cluster</div>
+      <div class="obj-desc">Globular cluster with 300,000+ stars.</div>
+    </div>
+  </div>
+
+  <div class="section-heading">Annual Events</div>
+  <div class="card">
+    <ul>
+      <li>🌧️ <strong>Perseids</strong> — August, up to 100 meteors/hour</li>
+      <li>🌧️ <strong>Leonids</strong> — November, fast bright meteors</li>
+      <li>🌧️ <strong>Geminids</strong> — December, best annual shower</li>
+      <li>🌘 <strong>Lunar Eclipse</strong> — Blood moon, spectacular!</li>
+      <li>☀️ <strong>Solar Eclipse</strong> — Requires solar filter</li>
+    </ul>
+  </div>
+</div>
+
+<!-- JOIN -->
+<div id="join" class="tab-content">
+  <div class="join-highlight">
+    <h3>🚀 Join Our Club!</h3>
+    <p>Whether you're seeing Saturn's rings for the first time or you've been observing for years — there's a place for you here among the stars.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✅ How to Join</div>
+    <ul>
+      <li>Attend any of our open stargazing events</li>
+      <li>Fill out the membership form (available at events)</li>
+      <li>Choose your wing(s) of interest</li>
+      <li>Get access to club telescopes and resources</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎁 Member Benefits</div>
+    <ul>
+      <li>Access to club telescopes and equipment</li>
+      <li>Exclusive stargazing event invitations</li>
+      <li>Monthly sky guide newsletter</li>
+      <li>Mentorship from experienced observers</li>
+      <li>Participation in citizen science projects</li>
+      <li>Access to our astrophotography editing sessions</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📱 Stay Connected</div>
+    <ul>
+      <li>⭐ Follow our social media for sky alerts</li>
+      <li>📧 Subscribe to our monthly newsletter</li>
+      <li>💬 Join our club group chat for discussions</li>
+      <li>🗓️ Check our event calendar regularly</li>
+    </ul>
+  </div>
+
+  <div style="text-align:center;margin-top:10px;color:var(--muted);font-size:0.85rem;">
+    Made for Astronomy Project 🚀
+  </div>
+</div>
+
+<footer>
+  🌌 Astronomy Club &nbsp;·&nbsp; Explore the Universe Together
+</footer>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
